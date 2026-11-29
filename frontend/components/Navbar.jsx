@@ -21,12 +21,12 @@ export default function Sidebar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="bg-blue-700 text-white md:fixed md:inset-y-0 md:left-0 md:w-64 md:z-40">
-      <div className="flex items-center justify-between px-5 py-4 md:justify-center md:py-8">
-        <h1 className="text-2xl font-bold">Milk Buyer</h1>
+    <div className="w-full bg-blue-700 text-white md:fixed md:inset-y-0 md:left-0 md:w-64 md:z-40 shadow-sm md:shadow-none">
+      <div className="flex items-center justify-between px-5 py-3.5 md:justify-center md:py-8">
+        <h1 className="text-xl md:text-2xl font-bold">Milk Buyer</h1>
         <button
           type="button"
-          className="md:hidden p-2 rounded-md border border-white/20 hover:bg-blue-600"
+          className="md:hidden p-2 rounded-md border border-white/20 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-white/40"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation menu"
         >
@@ -42,13 +42,13 @@ export default function Sidebar() {
         </button>
       </div>
 
-      <div className={`${menuOpen ? "block" : "hidden"} md:block px-5 pb-10 md:pb-0 md:max-h-[calc(100vh-120px)] md:overflow-hidden hover:md:overflow-y-auto`}>
-        <ul className="space-y-4">
+      <div className={`${menuOpen ? "block" : "hidden"} md:block px-5 pb-6 md:pb-0 md:max-h-[calc(100vh-120px)] md:overflow-hidden hover:md:overflow-y-auto border-t border-blue-600/60 md:border-t-0 pt-3 md:pt-0`}>
+        <ul className="space-y-2 md:space-y-4">
           {navItems.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="block rounded-lg px-2 py-1 hover:bg-blue-600"
+                className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-blue-600 transition-colors"
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}

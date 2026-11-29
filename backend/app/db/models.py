@@ -11,11 +11,26 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     username = Column(String, unique=True, nullable=False)
-
+    email = Column(String(255), unique=True, nullable=True)
     password = Column(String, nullable=False)
 
     # NEW FIELD
     role = Column(String, default="user")
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    token_hash = Column(String(255), unique=True, nullable=False)
+
+    expires_at = Column(DateTime, nullable=False)
+
+    used = Column(Boolean, default=False, nullable=False)
+
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)    
 
 class Customer(Base):
     __tablename__ = "customers"

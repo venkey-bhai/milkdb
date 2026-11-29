@@ -23,21 +23,13 @@ def verify_admin(
     password: str,
     db: Session
 ):
-    admin = db.query(User).filter(
-        User.username == username
-    ).first()
+    admin = db.query(User).filter(User.username == username).first()
 
     if not admin:
-        raise HTTPException(
-            status_code=401,
-            detail="Admin not found"
-        )
+        raise HTTPException(status_code=401,detail="Admin not found")
 
     if admin.role != "admin":
-        raise HTTPException(
-            status_code=403,
-            detail="Only admin can access"
-        )
+        raise HTTPException(status_code=403, detail="Only admin can access")
 
     if not verify_password(password, admin.password):
         raise HTTPException(

@@ -120,8 +120,46 @@ def admin_login(
         "role": admin.role
     }
     
-    # ================= ADMIN LOGOUT =================
     
+# ==================password reset request========================    
+@router.post("/admin/password-reset-request")
+def password_reset_request(
+    username: str = Form(...),
+    password: str = Form(...),
+    confirm_password: str = Form(...),
+    db: Session = Depends(get_db)):
+    
+    admin = db.query(User).filter(
+        User.username == username
+    ).first()
+    
+    if not admin:
+        raise HTTPException(
+            status_code=404,
+            detail="Admin not found"
+        )
+
+    if password != confirm_password:
+        raise HTTPException(
+            status_code=400,
+            detail="Passwords do not match"
+        )
+
+    if admin.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only admin passwords can be reset"
+        )
+
+    admin.password = hash_password(password)
+    db.commit()
+
+    return {
+        "message": "Password reset successfully"
+    }
+
+# ================= ADMIN LOGOUT =================
+
 @router.post("/logout")
 def logout():
     return {"message": "Logged out successfully"}

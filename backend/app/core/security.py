@@ -10,19 +10,22 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 6
 
 pwd_context = CryptContext(
-    schemes=["bcrypt"],
-    deprecated="auto"
+    schemes=["bcrypt_sha256", "bcrypt"],
+    deprecated="bcrypt",
 )
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/admin/login")
 
 # ================= PASSWORD =================
 
-def hash_password(password: str):
+def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
-def verify_password(plain_password: str, hashed_password: str):
-    return pwd_context.verify(plain_password, hashed_password)
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    try:
+        return pwd_context.verify(plain_password, hashed_password)
+    except ValueError:
+        return False
 
 # ================= JWT =================
 

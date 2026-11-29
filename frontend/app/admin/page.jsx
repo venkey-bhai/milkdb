@@ -242,25 +242,25 @@ export default function Admin() {
 
   return (
     <ProtectedRoute>
-      <div className="flex min-h-screen bg-gray-100">
+      <div className="flex flex-col md:flex-row min-h-screen bg-gray-100 w-full">
         <Sidebar />
 
-        <div className="p-10 flex-1">
-          <h1 className="text-3xl font-bold mb-5">
+        <div className="p-4 sm:p-6 md:p-10 flex-1 w-full min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-5">
             Admin Panel
           </h1>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
 
             {/* HEADER */}
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+              <h2 className="text-lg sm:text-xl font-semibold">
                 User & Role Management
               </h2>
 
               <button
                 onClick={() => setShowModal(true)}
-                className="rounded-md border border-black bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-gray-100"
+                className="inline-flex items-center justify-center rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
               >
                 + Create User
               </button>
@@ -317,7 +317,7 @@ export default function Admin() {
                         <td className="px-4 py-3">
                           <button
                             onClick={() => deleteUser(user.id)}
-                            className="inline-flex items-center justify-center rounded-md border border-black bg-white px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-gray-100"
+                            className="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
                           >
                             Delete
                           </button>
@@ -342,10 +342,10 @@ export default function Admin() {
 
         {/* ================= MODAL ================= */}
         {showModal && (
-          <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
-            <div className="bg-white p-6 rounded shadow-lg w-full max-w-md">
+          <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
+            <div className="bg-white p-5 sm:p-6 rounded-xl shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto">
 
-              <h2 className="text-2xl font-bold mb-5">
+              <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-5">
                 Create User
               </h2>
 
@@ -399,7 +399,7 @@ export default function Admin() {
                   <button
                     type="button"
                     onClick={() => setShowModal(false)}
-                    className="rounded-md border border-black bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-gray-100"
+                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
                   >
                     Cancel
                   </button>
@@ -407,7 +407,7 @@ export default function Admin() {
                   <button
                     type="submit"
                     disabled={creating}
-                    className="rounded-md border border-black bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-gray-100 disabled:opacity-50"
+                    className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50"
                   >
                     {creating ? "Creating..." : "Create"}
                   </button>

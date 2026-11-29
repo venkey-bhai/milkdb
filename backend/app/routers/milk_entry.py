@@ -14,10 +14,8 @@ def add_milk(
     db: Session = Depends(get_db),
     milk_user = Depends(get_milk_entry_user)
 ):
-     # ✅ STEP 1: find customer using customer_no
-    customer = db.query(Customer).filter(
-        Customer.customer_no == entry.customer_no
-    ).first()
+    # ✅ STEP 1: find customer using customer_no
+    customer = db.query(Customer).filter(Customer.customer_no == str (entry.customer_no)).first()
     
       # 2. Check if customer exists
     if not customer:
@@ -25,15 +23,11 @@ def add_milk(
     
      # 3. IMPORTANT: Check active status
     if customer.is_active is False:
-        raise HTTPException(
-            status_code=400,
-            detail="Inactive customer cannot add milk entry"
-        )
+        raise HTTPException(status_code=400,detail="Inactive customer cannot add milk entry")
     
     total = float(entry.liters) * float(entry.rate)
 
     db_entry = MilkEntry(
-        
        customer_id=customer.id,
         date=entry.date,
         session=entry.session,

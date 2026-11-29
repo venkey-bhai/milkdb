@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,11 +84,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 p-4">
 
       <form
         onSubmit={handleLogin}
-        className="bg-white p-8 rounded shadow w-[350px]"
+        className="bg-white p-6 sm:p-8 rounded-xl shadow-sm w-full max-w-[360px]"
       >
 
         {/* ================= TITLE ================= */}
@@ -173,10 +174,19 @@ export default function LoginPage() {
         {/* ================= LOGIN BUTTON ================= */}
         <button
           type="submit"
-          className="w-full rounded-lg border border-black bg-white p-3 text-sm font-semibold text-black transition hover:bg-gray-100"
+          className="w-full rounded-md bg-blue-600 px-2.5 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
         >
           Login
         </button>
+
+        <div className="mt-3 flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-sm text-blue-600 hover:text-blue-800 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
 
       </form>
 

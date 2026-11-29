@@ -80,27 +80,27 @@ export default function MonthlyBuyingReport() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-gray-100 flex flex-col md:flex-row w-full">
       <Sidebar />
 
-      <div className="flex-1 p-6">
+      <div className="flex-1 p-4 sm:p-6 w-full min-w-0">
         <div className="mx-auto max-w-7xl space-y-6">
           {/* Header */}
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <h1 className="text-3xl font-bold text-gray-800">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
               Monthly Buying Report
             </h1>
 
             <button
               onClick={handlePrint}
-              className="rounded-lg border border-black bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-gray-100"
+              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
             >
               🖨 Print Report
             </button>
           </div>
 
           {/* Filters */}
-          <div className="rounded-xl bg-white p-6 shadow-md">
+          <div className="rounded-xl bg-white p-4 sm:p-6 shadow-md">
           
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               {/* Month */}
@@ -141,7 +141,7 @@ export default function MonthlyBuyingReport() {
               <button
                 onClick={fetchReport}
                 disabled={loading}
-                className="rounded-lg border border-black bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-gray-100 disabled:opacity-50"
+                className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50"
               >
                 {loading ? "Loading..." : "Get Report"}
               </button>

@@ -98,19 +98,19 @@ export default function MilkEntry() {
 };
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-100 w-full">
 
       {/* Sidebar */}
       <Sidebar />
 
       {/* Main Content */}
-      <div className="p-10 flex-1">
+      <div className="p-4 sm:p-6 md:p-10 flex-1 w-full min-w-0">
 
-        <h1 className="text-3xl font-bold mb-5">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-5">
           Milk Entry
         </h1>
 
-        <div className="bg-white p-6 rounded shadow max-w-2xl">
+        <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm max-w-2xl w-full">
 
           {/* Success Message */}
           {message && (
@@ -203,8 +203,7 @@ export default function MilkEntry() {
 
             <button
               type="submit"
-              // className="rounded-lg border border-black bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-gray-100"
-              className="px-2 py-0 bg-blue-400 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75"
+              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
             >
               Save Entry
             </button>

@@ -119,18 +119,18 @@ function EditBillPageContent() {
   if (error) return <p className="p-5 text-red-600">Error: {error}</p>;
 
   return (
-    <div className="min-h-screen bg-slate-100 py-8 px-4">
+    <div className="min-h-screen bg-slate-100 py-4 sm:py-8 px-3 sm:px-4">
       <div
         id="invoice"
-        className="max-w-4xl mx-auto bg-white shadow border p-8 print:shadow-none print:border-none"
+        className="max-w-4xl mx-auto bg-white shadow border p-4 sm:p-8 rounded-xl print:shadow-none print:border-none"
       >
-        <div className="no-print mb-8">
-          <h1 className="text-3xl font-bold text-blue-600">Edit Bill</h1>
-          <p className="text-gray-500">Update customer billing details</p>
+        <div className="no-print mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-blue-600">Edit Bill</h1>
+          <p className="text-gray-500 text-sm">Update customer billing details</p>
         </div>
 
         <form onSubmit={handleSave}>
-          <div className="grid grid-cols-3 gap-6 mb-8 print:grid-cols-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8 print:grid-cols-2">
             <div>
               <label className="block text-sm font-semibold mb-2 no-print">
                 Customer Name
@@ -187,69 +187,71 @@ function EditBillPageContent() {
             <h1 className="text-3xl font-bold">SALES INVOICE</h1>
           </div>
 
-          <table className="w-full border-collapse border">
-            <thead>
-              <tr className="bg-gray-100">
-                <th className="border p-2">Product</th>
-                <th className="border p-2">Qty</th>
-                <th className="border p-2">Rate</th>
-                <th className="border p-2">Amount</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {formData.items.map((item, index) => (
-                <tr key={index}>
-                  <td className="border p-2">
-                    <input
-                      value={item.product_name}
-                      onChange={(e) => handleItemChange(index, 'product_name', e.target.value)}
-                      className="w-full print:hidden"
-                    />
-
-                    <div className="hidden print:block">{item.product_name}</div>
-                  </td>
-
-                  <td className="border p-2">
-                    <input
-                      type="number"
-                      value={item.quantity}
-                      onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                      className="w-full print:hidden"
-                    />
-
-                    <div className="hidden print:block">{item.quantity}</div>
-                  </td>
-
-                  <td className="border p-2">
-                    <input
-                      type="number"
-                      value={item.rate}
-                      onChange={(e) => handleItemChange(index, 'rate', e.target.value)}
-                      className="w-full print:hidden"
-                    />
-
-                    <div className="hidden print:block">₹{item.rate}</div>
-                  </td>
-
-                  <td className="border p-2">
-                    ₹{Number(item.quantity || 0) * Number(item.rate || 0)}
-                  </td>
+          <div className="overflow-x-auto w-full">
+            <table className="w-full border-collapse border min-w-[400px]">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="border p-2">Product</th>
+                  <th className="border p-2">Qty</th>
+                  <th className="border p-2">Rate</th>
+                  <th className="border p-2">Amount</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+
+              <tbody>
+                {formData.items.map((item, index) => (
+                  <tr key={index}>
+                    <td className="border p-2">
+                      <input
+                        value={item.product_name}
+                        onChange={(e) => handleItemChange(index, 'product_name', e.target.value)}
+                        className="w-full print:hidden"
+                      />
+
+                      <div className="hidden print:block">{item.product_name}</div>
+                    </td>
+
+                    <td className="border p-2">
+                      <input
+                        type="number"
+                        value={item.quantity}
+                        onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                        className="w-full print:hidden"
+                      />
+
+                      <div className="hidden print:block">{item.quantity}</div>
+                    </td>
+
+                    <td className="border p-2">
+                      <input
+                        type="number"
+                        value={item.rate}
+                        onChange={(e) => handleItemChange(index, 'rate', e.target.value)}
+                        className="w-full print:hidden"
+                      />
+
+                      <div className="hidden print:block">₹{item.rate}</div>
+                    </td>
+
+                    <td className="border p-2">
+                      ₹{Number(item.quantity || 0) * Number(item.rate || 0)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <div className="text-right mt-4 font-bold text-lg">
             Total: ₹
             {formData.items.reduce((sum, item) => sum + item.quantity * item.rate, 0)}
           </div>
 
-          <div className="flex gap-4 mt-8 no-print">
+          <div className="flex gap-3 mt-8 no-print">
             <button
               type="submit"
               onClick={handleSave}
-              className="bg-blue-600 text-white px-6 py-3 rounded"
+              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
             >
               {saving ? 'Saving...' : 'Save'}
             </button>
@@ -257,7 +259,7 @@ function EditBillPageContent() {
             <button
               type="button"
               onClick={handlePrint}
-              className="bg-green-600 text-white px-6 py-3 rounded"
+              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
             >
               Print
             </button>

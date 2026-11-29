@@ -7,7 +7,6 @@ export default function MonthlyReport() {
   const [month, setMonth] = useState("");
   const [year, setYear] = useState(new Date().getFullYear());
   const [search, setSearch] = useState("");
-  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [report, setReport] = useState([]);
@@ -24,16 +23,18 @@ export default function MonthlyReport() {
     setLoading(true);
 
     try {
+      const params = new URLSearchParams({
+        customer_name: search.trim(),
+        month: String(month),
+        year: String(year),
+      });
       const res = await fetch(
-           `http://127.0.0.1:8000/sales/monthly-sales?customer_name=${search}&month=${month}&year=${year}`
-          //  `http://127.0.0.1:8000/sales/monthly-sales?month=${month}&year=${year}`
-          // `http://127.0.0.1:8000/sales/monthly-sales?customer_name=&customer_no=&month=${month}&year=${year}`
+        `http://127.0.0.1:8000/sales/monthly-sales?${params}`
       );
 
       const result = await res.json();
 
       setReport(result.data || []);
-      setTotal(result.total_amount || 0);
     } catch (err) {
       setError("Failed to load report");
     } finally {
@@ -54,10 +55,13 @@ export default function MonthlyReport() {
    // 🔹 Search Filter
   const filteredReport = useMemo(() => {
     if (!Array.isArray(report)) return [];
+    const customerSearch = search.trim().toLowerCase();
+    if (!customerSearch) return report;
     return report.filter((row) =>
       row.customer_name
         ?.toLowerCase()
-        .includes(search.toLowerCase())
+        .trim()
+        .includes(customerSearch)
     );
   }, [report, search]);
 
@@ -85,28 +89,28 @@ export default function MonthlyReport() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-gray-100 flex flex-col md:flex-row w-full">
       <Sidebar />
 
-      <div className="flex-1 p-6">
+      <div className="flex-1 p-4 sm:p-6 w-full min-w-0">
         <div className="mx-auto max-w-7xl space-y-6">
 
           {/* Header */}
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <h1 className="text-3xl font-bold text-gray-800">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
               Monthly Sales Report
             </h1>
 
             <button
               onClick={handlePrint}
-              className="rounded-lg border border-black bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-gray-100"
+              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
             >
               🖨 Print Report
             </button>
           </div>
 
           {/* Filters */}
-          <div className="rounded-xl bg-white p-6 shadow-md">
+          <div className="rounded-xl bg-white p-4 sm:p-6 shadow-md">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
 
 
@@ -143,7 +147,7 @@ export default function MonthlyReport() {
               <button
                 onClick={fetchReport}
                 disabled={loading}
-                className="rounded-lg border border-black bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-gray-100 disabled:opacity-50"
+                className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50"
               >
                 {loading ? "Loading..." : "Get Report"}
               </button>
@@ -211,7 +215,7 @@ export default function MonthlyReport() {
                         Grand Total
                       </td>
                       <td className="border border-slate-100 px-4 py-3 text-right text-emerald-700">
-                        {formatCurrency(total)}
+                        {formatCurrency(grandAmount)}
                       </td>
                     </tr>
                   </tfoot>

@@ -247,16 +247,16 @@ export default function Sales() {
 
  return (
  
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-100 w-full">
       <Sidebar />
-      <div className="p-6 flex-1">
+      <div className="p-4 sm:p-6 md:p-8 flex-1 w-full min-w-0">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-bold text-gray-800 mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-4 sm:mb-6">
             Sales Billing
           </h1>
         </div>
       {/* Create Bill Form */}
-      <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+      <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-8 w-full">
         <form onSubmit={createBill}>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <input
@@ -349,18 +349,18 @@ export default function Sales() {
             ))}
           </div>
 
-          <div className="flex gap-4 mt-6">
+          <div className="flex gap-3 mt-6">
             <button
               type="button"
               onClick={addItem}
-              className="rounded-lg border border-black bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-gray-100"
+              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
             >
               Add Item
             </button>
 
             <button
               type="submit"
-              className="rounded-lg border border-black bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-gray-100"
+              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
             >
               Create Bill
             </button>
@@ -412,13 +412,13 @@ export default function Sales() {
               onClick={() =>
               router.push(`/bill/?id=${row.id}&session=${encodeURIComponent(getSessionValue(row))}`)
               }
-              className="rounded-md border border-black bg-white px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-gray-100"
+              className="inline-flex items-center justify-center rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
             >
               View
             </button>
             <button
               onClick={() => deleteReport(row.id)}
-              className="rounded-md border border-black bg-white px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-gray-100"
+              className="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
             >
               Delete
             </button>

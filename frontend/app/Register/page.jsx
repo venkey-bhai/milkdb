@@ -60,9 +60,9 @@ export default function AdminRegisterPage() {
 };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 p-4">
 
-      <div className="bg-white p-8 rounded shadow w-[350px]">
+      <div className="bg-white p-6 sm:p-8 rounded-xl shadow-sm w-full max-w-[360px]">
 
         <h1 className="text-2xl font-bold mb-5 text-center">
           Admin Register
@@ -110,14 +110,14 @@ export default function AdminRegisterPage() {
 
         <button
           onClick={handleRegister}
-          className="w-full rounded-lg border border-black bg-white p-3 text-sm font-semibold text-black transition hover:bg-gray-100"
+          className="w-full rounded-md bg-blue-600 px-2.5 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
         >
           Register
         </button>
 
         <button
           onClick={() => router.push("/login")}
-          className="mt-4 w-full rounded-lg border border-black bg-white p-3 text-sm font-semibold text-black transition hover:bg-gray-100"
+          className="mt-3 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
         >
           Login
         </button>

@@ -20,7 +20,7 @@ export default function RootLayout({ children }) {
       <div className="flex">
 
           {/* Main Content */}
-          <main className="ml-0 md:ml-64 flex-1 min-h-screen overflow-y-auto bg-gray-100 p-4">
+          <main className="ml-0 md:ml-64 flex-1 min-h-screen overflow-y-auto bg-gray-100 p-0 md:p-4">
             {children}
           </main>
 

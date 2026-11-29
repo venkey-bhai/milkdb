@@ -117,29 +117,29 @@ export default function LoanPage() {
     ).format(amount || 0);
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-100 w-full">
 
       <Sidebar />
 
-      <div className="p-10 flex-1">
+      <div className="p-4 sm:p-6 md:p-10 flex-1 w-full min-w-0">
 
-        <h1 className="text-3xl font-bold mb-5 text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-5 text-slate-900">
           Loan Management
         </h1>
 
-        <div className="mb-5 flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
 
            <input
             type="text"
             placeholder="Search customer no..."
             value={customerNo}
             onChange={(e) => setCustomerNo(e.target.value)}
-            className="w-full md:w-1/3 rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:bg-white"
+            className="w-full sm:w-72 md:w-80 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:bg-white"
           /> 
 
             <button
             onClick={fetchLoans}
-            className="rounded-lg border border-black bg-white px-5 py-3 text-sm font-semibold hover:bg-gray-100"
+            className="rounded-md bg-blue-600 px-3 py-2 sm:py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700 self-start sm:self-auto shrink-0"
           >
             Search
           </button>    
@@ -241,7 +241,7 @@ export default function LoanPage() {
                               loan
                             )
                           }
-                          className="rounded-md border border-black bg-white px-3 py-2 text-sm font-semibold hover:bg-gray-100"
+                          className="inline-flex items-center justify-center rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
                         >
                           Deduct
                         </button>
@@ -277,9 +277,9 @@ export default function LoanPage() {
 
       {selectedLoan && (
 
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
 
-          <div className="bg-white w-[420px] rounded-2xl p-6 shadow-lg">
+          <div className="bg-white w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
 
             <h2 className="text-xl font-bold mb-4">
               Deduct Loan
@@ -319,14 +319,14 @@ export default function LoanPage() {
                 onClick={() =>
                   setSelectedLoan(null)
                 }
-                className="rounded-md border border-black bg-white px-4 py-2 hover:bg-gray-100"
+                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
               >
                 Cancel
               </button>
 
               <button
                 onClick={deductLoan}
-                className="rounded-md border border-black bg-white px-4 py-2 hover:bg-gray-100"
+                className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
               >
                 Submit
               </button>

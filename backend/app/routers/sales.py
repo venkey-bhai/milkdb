@@ -1,7 +1,7 @@
 import dbm
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import extract
+from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -197,15 +197,21 @@ def monthly_sales_report(
     year: int,
     db: Session = Depends(get_db),
 ):
-    bills = (
-        db.query(SaleBill)
-        .filter(
-            # SaleBill.customer_name == customer_name,
-            extract("month", SaleBill.bill_date) == month,
-            extract("year", SaleBill.bill_date) == year,
-        )
-        .all()
+    query = db.query(SaleBill).filter(
+        # extract("customer_name", SaleBill.bill_date) == customer_name,
+        extract("month", SaleBill.bill_date) == month,
+        extract("year", SaleBill.bill_date) == year,
     )
+
+    customer_name = customer_name.strip()
+    if customer_name:
+        query = query.filter(
+            func.lower(func.trim(SaleBill.customer_name)).contains(
+                customer_name.lower()
+            )
+        )
+
+    bills = query.all()
 
     if not bills:
         return {

@@ -16,6 +16,8 @@ node_modules/
 *.db
 *.pdf
 *.xlsx
+backupfile
+*.bak
 
 # Editor
 .vscode/

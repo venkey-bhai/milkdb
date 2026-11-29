@@ -168,19 +168,19 @@ export default function Reports() {
   }
 };
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-100 w-full">
       <Sidebar />
 
-      <div className="p-10 flex-1">
-        <h1 className="text-3xl font-bold mb-5 text-slate-900">Monthly Reports</h1>
+      <div className="p-4 sm:p-6 md:p-10 flex-1 w-full min-w-0">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-5 text-slate-900">Monthly Reports</h1>
 
         {/* DATE FILTER */}
-        <div className="mb-5 flex flex-wrap gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-5 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <input
             type="date"
             value={selectedDate}
             onChange={handleDateChange}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:bg-white"
+            className="w-full sm:w-auto rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:bg-white"
           />
 
           <input
@@ -191,7 +191,7 @@ export default function Reports() {
               setEndDate(v);
               fetchReports(selectedDate, v);
             }}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:bg-white"
+            className="w-full sm:w-auto rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:bg-white"
           />
         </div>
         {/* ERROR */}
@@ -259,7 +259,7 @@ export default function Reports() {
                         <td className="px-4 py-3">
                           <button
                             onClick={() => deleteReport(reportId)}
-                            className="inline-flex items-center justify-center rounded-md bg-rose-100 px-1 py-0 text-xs font-semibold text-black-300 shadow-sm ring-1 ring-rose-100 transition hover:bg-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2"
+                            className="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
                           >
                             Delete
                           </button>
