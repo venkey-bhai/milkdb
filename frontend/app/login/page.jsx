@@ -30,7 +30,7 @@ export default function LoginPage() {
       // ✅ Dynamic route based on dropdown
       const endpoint =
         role === "admin"
-           ? ? "https://milkbuyer-api.onrende/admin/login"
+           ? "https://milkbuyer-api.onrende/admin/login"
           : "https://milkbuyer-api.onrende/admin.com";
         
            // "http://127.0.0.1:8000/admin/login"
