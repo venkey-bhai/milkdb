@@ -1,3 +1,4 @@
+
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -5,14 +6,24 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db.database import Base, engine
-from app.routers import admin, auth, customer, loan, milk_entry, report, sales, websocket
 
-app = FastAPI(title="Milk Buyer Management System")
+from app.routers import (
+    admin,
+    auth,
+    customer,
+    loan,
+    milk_entry,
+    report,
+    sales,
+    websocket
+)
 
-# Create tables if they do not exist
-Base.metadata.create_all(bind=engine)
+app = FastAPI(
+    title="Milk Buyer Management System",
+    version="1.0.0"
+)
 
-# CORS
+# CORS Configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -21,14 +32,13 @@ app.add_middleware(
         "http://127.0.0.1:3000",
         "http://192.168.16.1:3000",
         "https://milkdb-lvre.vercel.app",
-         "https://milkdb.onrender.com"/
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Routers
+# Register Routers
 app.include_router(auth.router)
 app.include_router(customer.router)
 app.include_router(milk_entry.router)
@@ -39,6 +49,19 @@ app.include_router(loan.router)
 app.include_router(websocket.router)
 
 
+# Root Endpoint
 @app.get("/")
 def root():
-    return {"message": "API is running"}
+    return {
+        "message": "Milk Buyer Management System API is running",
+        "status": "success"
+    }
+
+
+# Health Check
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy",
+        "message": "API is running"
+    }
