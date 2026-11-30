@@ -251,32 +251,51 @@ export default function Dashboard() {
 
           {/* ================= HEADER SECTION ================= */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                  </span>
-                  Live Dairy Operations
-                </span>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="text-xs font-medium text-slate-500">{formattedDate}</span>
-                {lastUpdated && (
-                  <>
-                    <span className="text-xs text-slate-400">•</span>
-                    <span className="text-xs text-slate-400">
-                      Synced {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </span>
-                  </>
-                )}
+            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4.5">
+              {/* Milk Buying App Logo */}
+              <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 shrink-0 ring-4 ring-blue-50">
+                <svg className="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="36" y="20" width="28" height="6" rx="3" fill="#FFFFFF" />
+                  <path d="M40 26 L40 34 L60 34 L60 26 Z" fill="#FFFFFF" opacity="0.95" />
+                  <path d="M40 34 L28 47 L28 73 C28 77 32 79 36 79 L64 79 C68 79 72 77 72 73 L72 47 L60 34 Z" fill="#FFFFFF" />
+                  <path d="M28 45 C20 47 20 61 28 63" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+                  <path d="M72 45 C80 47 80 61 72 63" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+                  <path d="M50 48 C46 54 44 57 44 61 C44 64.3 46.7 67 50 67 C53.3 67 56 64.3 56 61 C56 57 54 54 50 48 Z" fill="#2563EB" />
+                  <circle cx="47.5" cy="59" r="1.5" fill="#FFFFFF" opacity="0.8" />
+                </svg>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                {getGreeting()}, <span className="text-blue-600 font-bold">Manager</span>
-              </h1>
-              <p className="text-sm text-slate-500 mt-1">
-                Real-time procurement, retail sales, and session analytics
-              </p>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded-md border border-blue-200">
+                    Milk Buying App
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    Live Dairy Operations
+                  </span>
+                  <span className="text-xs text-slate-400">•</span>
+                  <span className="text-xs font-medium text-slate-500">{formattedDate}</span>
+                  {lastUpdated && (
+                    <>
+                      <span className="text-xs text-slate-400">•</span>
+                      <span className="text-xs text-slate-400">
+                        Synced {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  {getGreeting()}, <span className="text-blue-600 font-bold">Manager</span>
+                </h1>
+                <p className="text-sm text-slate-500 mt-0.5">
+                  Real-time procurement, retail sales, and session analytics
+                </p>
+              </div>
             </div>
 
             {/* Quick Actions & Refresh */}

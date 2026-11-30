@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="milkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E0E7FF" />
+    </linearGradient>
+  </defs>
+  <!-- Background Rounded Shield -->
+  <rect width="100" height="100" rx="24" fill="url(#bgGrad)" />
+  
+  <!-- Milk Can / Jug Silhouette -->
+  <!-- Can Lid / Top Rim -->
+  <rect x="36" y="22" width="28" height="6" rx="3" fill="url(#milkGrad)" />
+  <!-- Can Neck -->
+  <path d="M40 28 L40 36 L60 36 L60 28 Z" fill="url(#milkGrad)" opacity="0.95" />
+  <!-- Can Body -->
+  <path d="M40 36 L28 48 L28 72 C28 76 32 78 36 78 L64 78 C68 78 72 76 72 72 L72 48 L60 36 Z" fill="url(#milkGrad)" />
+  
+  <!-- Left Handle -->
+  <path d="M28 46 C21 48 21 60 28 62" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Right Handle -->
+  <path d="M72 46 C79 48 79 60 72 62" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- Milk Splash / Drop on Can -->
+  <path d="M50 48 C46 54 44 57 44 61 C44 64.3 46.7 67 50 67 C53.3 67 56 64.3 56 61 C56 57 54 54 50 48 Z" fill="#2563EB" />
+  <circle cx="47.5" cy="59" r="1.5" fill="#FFFFFF" opacity="0.8" />
+</svg>
