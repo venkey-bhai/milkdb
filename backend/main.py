@@ -31,7 +31,7 @@ app.add_middleware(
         "http://localhost:3002",
         "http://127.0.0.1:3000",
         "http://192.168.16.1:3000",
-        "https://milkdb-lvre.vercel.app",
+        https://milkdb-lvre.vercel.app/login
     ],
     allow_credentials=True,
     allow_methods=["*"],
