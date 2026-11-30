@@ -60,7 +60,7 @@ export default function Admin() {
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem("token");
-    console.log("Stored token:", token);
+    
     
 
     return token
