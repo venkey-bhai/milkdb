@@ -3,6 +3,9 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function LogoutPage() {
 
   const router = useRouter();
@@ -16,7 +19,7 @@ export default function LogoutPage() {
         const token = localStorage.getItem("token");
 
         // Optional backend logout
-        await fetch("http://127.0.0.1:8000/logout", {
+        await fetch(`${API_BASE}/logout`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,

@@ -7,6 +7,9 @@ import { useRouter } from 'next/navigation';
 
 
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function Sales() {
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -49,7 +52,7 @@ export default function Sales() {
     //   let url = "http://127.0.0.1:8000/bills";
 
     //   const response = await fetch(`${API_URL}/sales/bills`
-      const response = await fetch("http://127.0.0.1:8000/sales/sales-report", {
+      const response = await fetch(`${API_BASE}/sales/sales-report`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -126,7 +129,7 @@ export default function Sales() {
         })),
       };
 
-     const response = await fetch("http://127.0.0.1:8000/sales/create-bill",
+     const response = await fetch(`${API_BASE}/sales/create-bill`,
         {
           method: "POST",
           headers: {
@@ -177,7 +180,7 @@ export default function Sales() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/sales/bill/${id}`,
+        `${API_BASE}/sales/bill/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -210,7 +213,7 @@ export default function Sales() {
       const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://127.0.0.1:8000/sales/bill/${bill_id}`,
+      `${API_BASE}/sales/bill/${bill_id}`,
       {
         method: "DELETE",
         headers: {

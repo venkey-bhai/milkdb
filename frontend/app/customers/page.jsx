@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Sidebar from "../../components/Navbar";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function Customers() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +32,7 @@ export default function Customers() {
 
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://127.0.0.1:8000/customers", {
+      const response = await fetch(`${API_BASE}/customers`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -63,7 +66,7 @@ export default function Customers() {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://127.0.0.1:8000/customer", {
+      const response = await fetch(`${API_BASE}/customer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -106,7 +109,7 @@ export default function Customers() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://127.0.0.1:8000/customer/${id}`,
+        `${API_BASE}/customer/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -145,7 +148,7 @@ export default function Customers() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://127.0.0.1:8000/customer/${customer.id}`,
+        `${API_BASE}/customer/${customer.id}`,
         {
           method: "PUT",
           headers: {
@@ -189,8 +192,7 @@ export default function Customers() {
 
     try {
       const response = await fetch(
-        // `http://127.0.0.1:8000/customer/${customer.id}`,
-        `http://127.0.0.1:8000/customer/${customer.id}/status`,
+        `${API_BASE}/customer/${customer.id}/status`,
         {
           method: "PUT",
           headers: {

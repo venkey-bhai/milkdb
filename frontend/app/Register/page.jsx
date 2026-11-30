@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function AdminRegisterPage() {
   const router = useRouter();
 
@@ -26,7 +29,7 @@ export default function AdminRegisterPage() {
   try {
 
     const response = await fetch(
-      "http://127.0.0.1:8000/admin/register",
+      `${API_BASE}/admin/register`,
       {
         method: "POST",
         headers: {

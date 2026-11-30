@@ -29,7 +29,7 @@ export default function LoginPage() {
 
       // ✅ Dynamic route based on dropdown
       const API_BASE =
-        process.env.NEXT_PUBLIC_API_URL || "https://milkbuyer-api.onrender.com";
+        process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
 
       const endpoint =
         role === "admin"

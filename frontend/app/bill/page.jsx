@@ -5,6 +5,9 @@ export const dynamic = 'force-dynamic';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || 'https://milkdb.onrender.com';
+
 function EditBillPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -35,7 +38,7 @@ function EditBillPageContent() {
         }
 
         console.log('Fetching bill with ID:', id);
-        const res = await fetch(`http://127.0.0.1:8000/sales/bill/${id}`);
+        const res = await fetch(`${API_BASE}/sales/bill/${id}`);
         const data = await res.json();
 
         console.log('API Response:', data);
@@ -87,7 +90,7 @@ function EditBillPageContent() {
     setSaving(true);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/sales/bill/${id}`, {
+      const res = await fetch(`${API_BASE}/sales/bill/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -27,12 +27,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://milkdb-peach.vercel.app",
+        "https://milkdb-lvre.vercel.app",
+        "https://milkdb.onrender.com",
         "http://localhost:3000",
         "http://localhost:3002",
         "http://127.0.0.1:3000",
         "http://192.168.16.1:3000",
-        "https://milkdb-lvre.vercel.app",
     ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

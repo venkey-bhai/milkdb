@@ -5,6 +5,9 @@ import Link from "next/link";
 import ProtectedRoute from "../../components/ProtectedRoute";
 import Sidebar from "../../components/Navbar";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function Dashboard() {
   const [stats, setStats] = useState({
     totalCustomers: 0,
@@ -41,19 +44,19 @@ export default function Dashboard() {
 
       // ================= API CALLS =================
       const [customersRes, reportsRes, salesRes] = await Promise.all([
-        fetch("http://127.0.0.1:8000/customers", {
+        fetch(`${API_BASE}/customers`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }),
 
-        fetch("http://127.0.0.1:8000/reports", {
+        fetch(`${API_BASE}/reports`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }),
 
-        fetch("http://127.0.0.1:8000/sales/sales-report", {
+        fetch(`${API_BASE}/sales/sales-report`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

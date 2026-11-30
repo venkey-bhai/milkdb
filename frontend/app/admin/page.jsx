@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import ProtectedRoute from "../../components/ProtectedRoute";
 import Sidebar from "../../components/Navbar";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 const parseResponseData = async (response) => {
   const contentType = response.headers.get("content-type") || "";
 
@@ -81,7 +84,7 @@ export default function Admin() {
         return;
       }
 
-      const response = await fetch("http://127.0.0.1:8000/admin/users", {
+      const response = await fetch(`${API_BASE}/admin/users`, {
         headers: {
           "Content-Type": "application/json",
           ...getAuthHeaders(),
@@ -138,7 +141,7 @@ export default function Admin() {
 
 
       const response = await fetch(
-        `http://127.0.0.1:8000/admin/create-user?admin_username=${adminUsername}&admin_password=${adminPassword}`,
+        `${API_BASE}/admin/create-user?admin_username=${adminUsername}&admin_password=${adminPassword}`,
         {
           method: "POST",
           headers: {
@@ -210,7 +213,7 @@ export default function Admin() {
       }
 
       const response = await fetch(
-        `http://127.0.0.1:8000/admin/delete-user/${id}?admin_username=${encodeURIComponent(
+        `${API_BASE}/admin/delete-user/${id}?admin_username=${encodeURIComponent(
           adminUsername
         )}&admin_password=${encodeURIComponent(adminPassword)}`,
         {

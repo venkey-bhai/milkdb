@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Sidebar from "../../components/Navbar";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function Reports() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +32,7 @@ export default function Reports() {
 
       const token = localStorage.getItem("token");
 
-      let url = "http://127.0.0.1:8000/reports";
+      let url = `${API_BASE}/reports`;
       if (startDate && endDate) {
         url += `?start_date=${startDate}&end_date=${endDate}`;
       } else if (startDate) {
@@ -135,7 +138,7 @@ export default function Reports() {
       const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://127.0.0.1:8000/reports/${id}`,
+      `${API_BASE}/reports/${id}`,
       {
         method: "DELETE",
         headers: {
@@ -285,21 +288,21 @@ export default function Reports() {
         {/* DOWNLOAD BUTTONS */}
         <div className="flex gap-4 mb-5 mt-6">
           <a
-            href="http://127.0.0.1:8000/reports/csv"
+            href={`${API_BASE}/reports/csv`}
             className="inline-flex items-center justify-center rounded-md border border-black bg-white px-2 py-0 text-sm font-semibold text-black transition hover:bg-orange-100"
           >
             Download CSV
           </a>
 
           <a
-            href="http://127.0.0.1:8000/reports/excel"
+            href={`${API_BASE}/reports/excel`}
             className="inline-flex items-center justify-center rounded-md border border-black bg-white px-2 py-0 text-sm font-semibold text-black transition hover:bg-pink-100"
           >
             Download Excel
           </a>
 
           <a
-            href="http://127.0.0.1:8000/reports/pdf"
+            href={`${API_BASE}/reports/pdf`}
             className="inline-flex items-center justify-center rounded-md border border-black bg-white px-2 py-0 text-sm font-semibold text-black transition hover:bg-blue-100"
           >
             Download PDF

@@ -4,6 +4,9 @@ import { useState,useEffect } from "react";
 import Sidebar from "../../components/Navbar";
 
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function MilkEntry() {
  const [formData, setFormData] = useState({
   customer_no: "",
@@ -33,7 +36,7 @@ export default function MilkEntry() {
       return;
     }
 
-    fetch("http://localhost:8000/customers", {
+    fetch(`${API_BASE}/customers`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -58,7 +61,7 @@ export default function MilkEntry() {
   try {
     const token = localStorage.getItem("token");
 
-    const response = await fetch("http://127.0.0.1:8000/milk-entry", {
+    const response = await fetch(`${API_BASE}/milk-entry`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

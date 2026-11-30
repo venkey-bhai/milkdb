@@ -5,6 +5,9 @@ import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "../../components/Navbar";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function MonthlyBuyingReport() {
   const [month, setMonth] = useState("");
   const [year, setYear] = useState(new Date().getFullYear());
@@ -25,7 +28,7 @@ export default function MonthlyBuyingReport() {
 
   try {
     const res = await fetch(
-      `http://127.0.0.1:8000/monthly-buying?customer_name=${search}&month=${month}&year=${year}`
+      `${API_BASE}/monthly-buying?customer_name=${search}&month=${month}&year=${year}`
     );
 
     const result = await res.json();

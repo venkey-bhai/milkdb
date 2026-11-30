@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Sidebar from '../../../components/Navbar';
 
 export default function CreateLoanPage() {
-  const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+  const API = process.env.NEXT_PUBLIC_API_URL || 'https://milkdb.onrender.com';
   
   const [formData, setFormData] = useState({
     customer_no: '',

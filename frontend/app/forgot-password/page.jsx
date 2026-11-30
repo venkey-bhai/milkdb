@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 export default function ForgotPasswordPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +32,7 @@ export default function ForgotPasswordPage() {
       formData.append("confirm_password", confirmPassword);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/admin/password-reset-request",
+        `${API_BASE}/admin/password-reset-request`,
         {
           method: "POST",
           headers: {

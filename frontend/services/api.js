@@ -1,14 +1,17 @@
 import axios from "axios";
 
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
+
 const API = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL: API_BASE,
 });
 
 API.interceptors.request.use((req) => {
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
-  const token = localStorage.getItem("token");
-
-  if(token){
+  if (token) {
     req.headers.Authorization = `Bearer ${token}`;
   }
 
