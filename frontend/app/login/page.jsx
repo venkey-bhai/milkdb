@@ -28,20 +28,23 @@ export default function LoginPage() {
       formData.append("password", password);
 
       // ✅ Dynamic route based on dropdown
+      const API_BASE =
+        process.env.NEXT_PUBLIC_API_URL || "https://milkbuyer-api.onrender.com";
+
       const endpoint =
         role === "admin"
-           ? "https://milkbuyer-api.onrende/admin/login"
-          : "https://milkbuyer-api.onrende/admin.com";
-        
-           // "http://127.0.0.1:8000/admin/login"
-           // : "http://127.0.0.1:8000/login";
-          // ? "https://gs75dhlh-8000.inc1.devtunnels.ms/admin/login"
-          // : "https://gs75dhlh-8000.inc1.devtunnels.ms/login";
+          ? `${API_BASE}/admin/login`
+          : `${API_BASE}/login`;
+
+      // const endpoint =
+      //   role === "admin"
+      //     ? "http://127.0.0.1:8000/admin/login"
+      //     : "http://127.0.0.1:8000/login";
       const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type":
-             "application/x-www-form-urlencoded",  
+            "application/x-www-form-urlencoded",
         },
         body: formData,
       });
