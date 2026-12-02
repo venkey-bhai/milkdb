@@ -1,5 +1,6 @@
 import dbm
 
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
@@ -190,28 +191,29 @@ def sales_report(db: Session = Depends(get_db)):
     
     
 @router.get("/monthly-sales")
-
 def monthly_sales_report(
-    customer_name: str,
-    month: int,
-    year: int,
+    customer_name: Optional[str] = "",
+    month: Optional[int] = None,
+    year: Optional[int] = None,
     db: Session = Depends(get_db),
 ):
-    query = db.query(SaleBill).filter(
-        # extract("customer_name", SaleBill.bill_date) == customer_name,
-        extract("month", SaleBill.bill_date) == month,
-        extract("year", SaleBill.bill_date) == year,
-    )
+    query = db.query(SaleBill)
 
-    customer_name = customer_name.strip()
-    if customer_name:
+    if month is not None:
+        query = query.filter(extract("month", SaleBill.bill_date) == month)
+
+    if year is not None:
+        query = query.filter(extract("year", SaleBill.bill_date) == year)
+
+    clean_name = (customer_name or "").strip()
+    if clean_name:
         query = query.filter(
             func.lower(func.trim(SaleBill.customer_name)).contains(
-                customer_name.lower()
+                clean_name.lower()
             )
         )
 
-    bills = query.all()
+    bills = query.order_by(SaleBill.bill_date.desc(), SaleBill.id.desc()).all()
 
     if not bills:
         return {
@@ -221,31 +223,32 @@ def monthly_sales_report(
             "total_amount": 0,
         }
 
-    total_amount = sum(bill.total_amount for bill in bills)
+    total_amount = sum(bill.total_amount or 0 for bill in bills)
 
     report_data = []
 
     for bill in bills:
         report_data.append(
             {
+                "id": bill.id,
                 "bill_id": bill.id,
                 "customer_name": bill.customer_name,
                 "bill_date": bill.bill_date,
+                "session": bill.session,
                 "rate_perliter": bill.rate_perliter,
                 "total_amount": bill.total_amount,
             }
         )
 
     return {
+        "success": True,
         "month": month,
         "year": year,
-        "customer_name": customer_name,
+        "customer_name": clean_name,
         "total_amount": total_amount,
         "count": len(report_data),
         "data": report_data,
     }
-def get_monthly_sales(db: Session = Depends(get_db)):
-    return db.query(SaleBill).all()
 
 
 @router.put("/bill/{bill_id}")

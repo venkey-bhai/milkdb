@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import ProtectedRoute from "../../components/ProtectedRoute";
-import Sidebar from "../../components/Navbar";
+import { ProtectedRoute, Sidebar } from "../../components/AppComponents";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";

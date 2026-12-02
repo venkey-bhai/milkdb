@@ -1,6 +1,7 @@
 # from turtle import width,height, header,footer 
 
-from fastapi import APIRouter, Depends, HTTPException,Query
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from fastapi.responses import StreamingResponse, FileResponse
 
@@ -96,30 +97,29 @@ def delete_report(id: int, db: Session = Depends(get_db)):
 
 @router.get("/monthly-buying")
 def monthly_buying_report(
-    month: int,
-    year: int,
+    month: Optional[int] = None,
+    year: Optional[int] = None,
     db: Session = Depends(get_db)
 ):
-    results = (
-        db.query(
-            Customer.customer_no,
-            Customer.name,
-            Customer.milk_type,
-            func.sum(MilkEntry.liters).label("total_liters"),
-            func.sum(MilkEntry.total).label("total_amount"),
-        )
-        .join(Customer, MilkEntry.customer_id == Customer.id)
-        .filter(
-            extract("month", MilkEntry.date) == month,
-            extract("year", MilkEntry.date) == year,
-        )
-        .group_by(
-            Customer.customer_no,
-            Customer.name,
-            Customer.milk_type,
-        )
-        .all()
-    )
+    query = db.query(
+        Customer.customer_no,
+        Customer.name,
+        Customer.milk_type,
+        func.sum(MilkEntry.liters).label("total_liters"),
+        func.sum(MilkEntry.total).label("total_amount"),
+    ).join(Customer, MilkEntry.customer_id == Customer.id)
+
+    if month is not None:
+        query = query.filter(extract("month", MilkEntry.date) == month)
+
+    if year is not None:
+        query = query.filter(extract("year", MilkEntry.date) == year)
+
+    results = query.group_by(
+        Customer.customer_no,
+        Customer.name,
+        Customer.milk_type,
+    ).all()
     report = []
 
     grand_liters = 0

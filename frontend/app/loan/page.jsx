@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Sidebar from "../../components/Navbar";
+import { Sidebar } from "../../components/AppComponents";
 
 export default function LoanPage() {
   const [loans, setLoans] = useState([]);

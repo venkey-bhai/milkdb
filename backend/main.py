@@ -15,6 +15,7 @@ from app.routers import (
     milk_entry,
     report,
     sales,
+    settings,
     websocket
 )
 
@@ -49,6 +50,7 @@ app.include_router(report.router)
 app.include_router(admin.router)
 app.include_router(sales.router)
 app.include_router(loan.router)
+app.include_router(settings.router)
 app.include_router(websocket.router)
 
 

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import ProtectedRoute from "../../components/ProtectedRoute";
-import Sidebar from "../../components/Navbar";
+import { ProtectedRoute, Sidebar } from "../../components/AppComponents";
+import { useAppSettings } from "../../utils/settings";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
@@ -42,6 +42,7 @@ const normalizeUsers = (data) => {
 
 export default function Admin() {
   const router = useRouter();
+  const { delete_enabled: deleteEnabled } = useAppSettings();
 
   const [users, setUsers] = useState([]);
   const [error, setError] = useState("");
@@ -320,7 +321,13 @@ export default function Admin() {
                         <td className="px-4 py-3">
                           <button
                             onClick={() => deleteUser(user.id)}
-                            className="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+                            disabled={!deleteEnabled}
+                            title={
+                              deleteEnabled
+                                ? "Delete user"
+                                : "Enable Delete Button in Settings first"
+                            }
+                            className="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-red-600"
                           >
                             Delete
                           </button>

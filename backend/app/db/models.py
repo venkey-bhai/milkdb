@@ -104,3 +104,15 @@ class Loan(Base):
     milk_sale_amount = Column( Float, default=0 ) 
     final_payable = Column( Float, default=0 ) 
     created_at = Column( DateTime, default=datetime.datetime.utcnow )
+
+
+class CompanySetting(Base):
+    __tablename__ = "company_settings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    company_name = Column(String(255), default="")
+    address = Column(String(500), default="")
+    contact_details = Column(String(255), default="")
+    email = Column(String(255), default="")
+    delete_enabled = Column(Boolean, default=False, nullable=False)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)

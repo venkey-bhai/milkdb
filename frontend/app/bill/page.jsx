@@ -4,6 +4,8 @@ export const dynamic = 'force-dynamic';
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { PrintableCompanyHeader } from '../../components/AppComponents';
+import { useAppSettings } from '../../utils/settings';
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'https://milkdb.onrender.com';
@@ -12,6 +14,7 @@ function EditBillPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
+  const companySettings = useAppSettings();
 
   const [formData, setFormData] = useState({
     customer_name: '',
@@ -186,9 +189,11 @@ function EditBillPageContent() {
             </div>
           </div>
 
-          <div className="hidden print:block text-center mb-6">
-            <h1 className="text-3xl font-bold">SALES INVOICE</h1>
-          </div>
+          <PrintableCompanyHeader
+            companySettings={companySettings}
+            title="SALES INVOICE"
+            largeTitle
+          />
 
           <div className="overflow-x-auto w-full">
             <table className="w-full border-collapse border min-w-[400px]">

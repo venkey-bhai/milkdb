@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Sidebar from '../../../components/Navbar';
+import { Sidebar } from '../../../components/AppComponents';
 
 export default function CreateLoanPage() {
   const API = process.env.NEXT_PUBLIC_API_URL || 'https://milkdb.onrender.com';

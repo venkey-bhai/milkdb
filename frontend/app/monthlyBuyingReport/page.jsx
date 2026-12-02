@@ -1,248 +1,390 @@
 "use client";
 
-import { useState, useMemo } from "react";
-
-import { useRouter } from "next/navigation";
-import Sidebar from "../../components/Navbar";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import {
+  Sidebar,
+  ReportPageHeader,
+  ReportSummaryCards,
+  ReportFilterBar,
+  PrintableCompanyHeader,
+  SessionBadge,
+  ReportLoadingState,
+  getDateParts,
+  getPeriodLabel,
+  formatCurrency,
+} from "../../components/AppComponents";
+import { useAppSettings } from "../../utils/settings";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
 
 export default function MonthlyBuyingReport() {
   const [month, setMonth] = useState("");
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState("");
   const [search, setSearch] = useState("");
+  const [viewMode, setViewMode] = useState("detailed");
   const [report, setReport] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const companySettings = useAppSettings();
 
-  // 🔹 Fetch Report (Replace with your API)
-  const fetchReport = async () => {
-  if (!month || !year) {
-    setError("Please select month and year");
-    return;
-  }
-
-  setError("");
-  setLoading(true);
-
-  try {
-    const res = await fetch(
-      `${API_BASE}/monthly-buying?customer_name=${search}&month=${month}&year=${year}`
-    );
-
+  const fetchBuyingData = useCallback(async () => {
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const res = await fetch(`${API_BASE}/reports`, {
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
     const result = await res.json();
+    if (!res.ok) {
+      throw new Error(result?.detail || "Failed to load buying records");
+    }
+    const list = Array.isArray(result) ? result : result?.data || [];
+    return [...list].sort((a, b) => {
+      const dateCompare = String(b.date || "").localeCompare(
+        String(a.date || "")
+      );
+      if (dateCompare !== 0) return dateCompare;
+      return Number(b.id || 0) - Number(a.id || 0);
+    });
+  }, []);
 
-    setReport(result.data || []);
-    setLoading(false);
-  } catch (err) {
-    setError("Failed to load report");
-    setLoading(false);
-  }
-};
+  const loadBuyingEntries = useCallback(async () => {
+    setError("");
+    try {
+      setReport(await fetchBuyingData());
+    } catch (err) {
+      setError(err.message || "Failed to load buying records");
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchBuyingData]);
 
-  // 🔹 Month Name
-  const monthName =
-    month && year
-      ? new Date(Number(year), Number(month) - 1).toLocaleString("default", {
-          month: "long",
-        })
-      : "";
+  useEffect(() => {
+    let active = true;
+    fetchBuyingData()
+      .then((sorted) => {
+        if (active) setReport(sorted);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Failed to load buying records");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  // 🔹 Search Filter
-  const filteredReport = useMemo(() => {
-    if (!Array.isArray(report)) return [];
-    return report.filter((row) =>
-      row.customer_name
-        ?.toLowerCase()
-        .includes(search.toLowerCase())
-    );
-  }, [report, search]);
+    return () => {
+      active = false;
+    };
+  }, [fetchBuyingData]);
 
-  // 🔹 Grand Totals
-  const grandLiters = filteredReport.reduce(
-    (sum, row) => sum + Number(row.total_liters || 0),
-    0
-  );
-
-  const grandAmount = filteredReport.reduce(
-    (sum, row) => sum + Number(row.total_amount || 0),
-    0
-  );
-
-  // 🔹 Currency Formatter
-  const formatCurrency = (amount) =>
-    new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-    }).format(amount || 0);
-
-  // 🔹 Print Function
-  const handlePrint = () => {
-    window.print();
+  const handleRefresh = () => {
+    setLoading(true);
+    loadBuyingEntries();
   };
 
+  const handleResetFilters = () => {
+    setMonth("");
+    setYear("");
+    setSearch("");
+  };
+
+  const filteredEntries = useMemo(() => {
+    if (!Array.isArray(report)) return [];
+    const query = search.trim().toLowerCase();
+
+    return report.filter((row) => {
+      const { year: rowYear, month: rowMonth } = getDateParts(row.date);
+
+      if (month && rowMonth !== Number(month)) return false;
+      if (year && rowYear !== Number(year)) return false;
+
+      if (query) {
+        const nameMatch = String(row.customer_name || "")
+          .toLowerCase()
+          .includes(query);
+        const noMatch = String(row.customer_no ?? "")
+          .toLowerCase()
+          .includes(query);
+        if (!nameMatch && !noMatch) return false;
+      }
+
+      return true;
+    });
+  }, [report, month, year, search]);
+
+  const customerSummary = useMemo(() => {
+    const map = new Map();
+    for (const row of filteredEntries) {
+      const key = `${row.customer_no ?? ""}-${row.customer_name ?? ""}-${
+        row.milk_type ?? ""
+      }`;
+      const existing = map.get(key) || {
+        customer_no: row.customer_no,
+        customer_name: row.customer_name,
+        milk_type: row.milk_type,
+        entries_count: 0,
+        total_liters: 0,
+        total_amount: 0,
+      };
+      existing.entries_count += 1;
+      existing.total_liters += Number(row.total_liters || 0);
+      existing.total_amount += Number(row.total_amount || 0);
+      map.set(key, existing);
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      String(a.customer_no ?? "").localeCompare(
+        String(b.customer_no ?? ""),
+        undefined,
+        { numeric: true }
+      )
+    );
+  }, [filteredEntries]);
+
+  const grandLiters = useMemo(
+    () =>
+      filteredEntries.reduce(
+        (sum, row) => sum + Number(row.total_liters || 0),
+        0
+      ),
+    [filteredEntries]
+  );
+
+  const grandAmount = useMemo(
+    () =>
+      filteredEntries.reduce(
+        (sum, row) => sum + Number(row.total_amount || 0),
+        0
+      ),
+    [filteredEntries]
+  );
+
+  const periodLabel = useMemo(() => getPeriodLabel(month, year), [month, year]);
+
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col md:flex-row w-full">
+    <div className="min-h-screen bg-slate-50/70 text-slate-800 flex flex-col md:flex-row w-full">
       <Sidebar />
 
-      <div className="flex-1 p-4 sm:p-6 w-full min-w-0">
+      <div className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
         <div className="mx-auto max-w-7xl space-y-6">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
-              Monthly Buying Report
-            </h1>
+          <ReportPageHeader
+            title="Monthly Buying Report"
+            subtitle="Complete milk procurement details with month-wise and customer filters"
+            loading={loading}
+            onRefresh={handleRefresh}
+            onPrint={() => window.print()}
+          />
 
-            <button
-              onClick={handlePrint}
-              className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700"
-            >
-              🖨 Print Report
-            </button>
-          </div>
+          <ReportSummaryCards
+            cards={[
+              {
+                label: `Total Entries (${periodLabel})`,
+                value: filteredEntries.length,
+              },
+              {
+                label: "Total Milk Bought",
+                value: `${grandLiters.toFixed(2)} L`,
+                valueClass: "text-blue-600",
+              },
+              {
+                label: "Total Purchase Amount",
+                value: formatCurrency(grandAmount),
+                valueClass: "text-emerald-600",
+              },
+            ]}
+          />
 
-          {/* Filters */}
-          <div className="rounded-xl bg-white p-4 sm:p-6 shadow-md">
-          
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-              {/* Month */}
-              <select
-                value={month}
-                onChange={(e) => setMonth(e.target.value)}
-                className="rounded-lg border p-3 focus:ring-2 focus:ring-blue-400"
-              >
-                <option value="">Select Month</option>
-                {[...Array(12)].map((_, i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {new Date(2025, i).toLocaleString("default", {
-                      month: "long",
-                    })}
-                  </option>
-                ))}
-              </select>
+          <ReportFilterBar
+            idPrefix="buying"
+            month={month}
+            onMonthChange={setMonth}
+            year={year}
+            onYearChange={setYear}
+            search={search}
+            onSearchChange={setSearch}
+            searchLabel="Customer Name / No"
+            searchPlaceholder="Search name or customer no..."
+            loading={loading}
+            onReset={handleResetFilters}
+            onRefresh={handleRefresh}
+          />
 
-              {/* Year */}
-              <input
-                type="number"
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                placeholder="Year"
-                className="rounded-lg border p-3 focus:ring-2 focus:ring-blue-400"
-              />
-
-              {/* Search */}
-              <input
-                type="text"
-                placeholder="Search by customer name..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="rounded-lg border p-3 focus:ring-2 focus:ring-blue-400"
-              />
-
-              {/* Button */}
-              <button
-                onClick={fetchReport}
-                disabled={loading}
-                className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50"
-              >
-                {loading ? "Loading..." : "Get Report"}
-              </button>
-            </div>
-          </div>
-
-          {/* Error */}
           {error && (
-            <div className="rounded-lg bg-red-100 p-4 text-red-700 shadow">
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               {error}
             </div>
           )}
 
-          {/* Report */}
           <div
-            id="report-area"
-            className="rounded-xl bg-white p-6 shadow-md"
+            id="invoice"
+            className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
           >
-            <div className="mb-6 text-center">
-              <h2 className="text-2xl font-bold text-slate-900">
-                {monthName} {year} Buying Report
+            <PrintableCompanyHeader
+              companySettings={companySettings}
+              title={`Milk Buying Report — ${periodLabel}`}
+            />
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 print:hidden">
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900">
+                {viewMode === "detailed"
+                  ? `All Buying Details (${periodLabel})`
+                  : `Customer-Wise Summary (${periodLabel})`}
               </h2>
+
+              <div className="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("detailed")}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
+                    viewMode === "detailed"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  All Details
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("summary")}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
+                    viewMode === "summary"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Customer Totals
+                </button>
+              </div>
             </div>
 
             {loading ? (
-              <div className="flex justify-center py-10">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
-              </div>
-            ) : (
+              <ReportLoadingState message="Loading buying records..." />
+            ) : viewMode === "detailed" ? (
               <div className="overflow-x-auto">
-                <div id="invoice" className="bg-white p-6 shadow">
                 <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-700">
-                      <th className="border border-slate-100 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">#</th>
-                      <th className="border border-slate-100 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Customer No</th>
-                      <th className="border border-slate-100 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Customer Name</th>
-                      <th className="border border-slate-100 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Milk Type</th>
-                      <th className="border border-slate-100 px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Total Liters</th>
-                      <th className="border border-slate-100 px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Total Amount</th>
+                    <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">#</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Date</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Customer No</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Customer Name</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Milk Type</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Session</th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Rate</th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Liters</th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Total Amount</th>
                     </tr>
                   </thead>
 
                   <tbody>
-                    {filteredReport.length > 0 ? (
-                      filteredReport.map((row, index) => (
-                        
+                    {filteredEntries.length > 0 ? (
+                      filteredEntries.map((row, index) => (
                         <tr
-                          key={row.customer_no}
-                          className="border-t border-slate-100 even:bg-slate-50/60 hover:bg-slate-100/70 transition-colors"
+                          key={row.id ?? `${row.customer_no}-${index}`}
+                          className="border-t border-slate-100 even:bg-slate-50/50 hover:bg-slate-100/70 transition-colors"
                         >
-                          <td className="border border-slate-100 px-4 py-3 text-slate-700">{index + 1}</td>
-                          <td className="border border-slate-100 px-4 py-3 text-slate-700">{row.customer_no}</td>
-                          <td className="border border-slate-100 px-4 py-3 text-slate-900">
-                            {row.customer_name}
+                          <td className="px-4 py-3 text-slate-500">{index + 1}</td>
+                          <td className="px-4 py-3 text-slate-700">{row.date}</td>
+                          <td className="px-4 py-3 font-medium text-slate-700">{row.customer_no}</td>
+                          <td className="px-4 py-3 font-medium text-slate-900">{row.customer_name}</td>
+                          <td className="px-4 py-3 text-slate-700">{row.milk_type}</td>
+                          <td className="px-4 py-3">
+                            <SessionBadge session={row.session} />
                           </td>
-                          <td className="border border-slate-100 px-4 py-3 text-slate-700">{row.milk_type}</td>
-                          <td className="border border-slate-100 px-4 py-3 text-right text-slate-700">
-                            {row.total_liters}
+                          <td className="px-4 py-3 text-right text-slate-700">
+                            {formatCurrency(row.rate)}
                           </td>
-                          <td className="border border-slate-100 px-4 py-3 text-right font-semibold text-emerald-700">
+                          <td className="px-4 py-3 text-right text-slate-700">
+                            {Number(row.total_liters || 0).toFixed(2)}
+                          </td>
+                          <td className="px-4 py-3 text-right font-semibold text-emerald-700">
                             {formatCurrency(row.total_amount)}
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td
-                          colSpan="6"
-                          className="border border-slate-100 px-6 py-8 text-center text-slate-500"
-                        >
-                          No records found
+                        <td colSpan="9" className="px-6 py-10 text-center text-slate-500">
+                          No buying records found
                         </td>
                       </tr>
                     )}
                   </tbody>
 
                   <tfoot>
-                    <tr className="bg-emerald-50 font-bold text-slate-800">
-                      <td colSpan="4" className="border border-slate-100 px-4 py-3 text-right">
-                        Grand Total
+                    <tr className="bg-emerald-50/80 border-t border-emerald-200 font-bold text-slate-800">
+                      <td colSpan="7" className="px-4 py-3.5 text-right">Grand Total</td>
+                      <td className="px-4 py-3.5 text-right text-slate-800">
+                        {grandLiters.toFixed(2)} L
                       </td>
-                      <td className="border border-slate-100 px-4 py-3 text-right text-slate-700">
-                        {grandLiters}
-                      </td>
-                      <td className="border border-slate-100 px-4 py-3 text-right text-emerald-700">
+                      <td className="px-4 py-3.5 text-right text-emerald-700">
                         {formatCurrency(grandAmount)}
                       </td>
                     </tr>
                   </tfoot>
                 </table>
               </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">#</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Customer No</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Customer Name</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Milk Type</th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Entries</th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Total Liters</th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Total Amount</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {customerSummary.length > 0 ? (
+                      customerSummary.map((row, index) => (
+                        <tr
+                          key={`${row.customer_no}-${row.milk_type}-${index}`}
+                          className="border-t border-slate-100 even:bg-slate-50/50 hover:bg-slate-100/70 transition-colors"
+                        >
+                          <td className="px-4 py-3 text-slate-500">{index + 1}</td>
+                          <td className="px-4 py-3 font-medium text-slate-700">{row.customer_no}</td>
+                          <td className="px-4 py-3 font-medium text-slate-900">{row.customer_name}</td>
+                          <td className="px-4 py-3 text-slate-700">{row.milk_type}</td>
+                          <td className="px-4 py-3 text-right text-slate-600">{row.entries_count}</td>
+                          <td className="px-4 py-3 text-right text-slate-700">{row.total_liters.toFixed(2)}</td>
+                          <td className="px-4 py-3 text-right font-semibold text-emerald-700">
+                            {formatCurrency(row.total_amount)}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="7" className="px-6 py-10 text-center text-slate-500">
+                          No buying records found
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+
+                  <tfoot>
+                    <tr className="bg-emerald-50/80 border-t border-emerald-200 font-bold text-slate-800">
+                      <td colSpan="5" className="px-4 py-3.5 text-right">Grand Total</td>
+                      <td className="px-4 py-3.5 text-right text-slate-800">
+                        {grandLiters.toFixed(2)} L
+                      </td>
+                      <td className="px-4 py-3.5 text-right text-emerald-700">
+                        {formatCurrency(grandAmount)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
               </div>
             )}
           </div>
         </div>
       </div>
     </div>
-    
   );
 }

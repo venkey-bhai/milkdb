@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Sidebar from "../../components/Navbar";
+import { Sidebar } from "../../components/AppComponents";
+import { useAppSettings } from "../../utils/settings";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "https://milkdb.onrender.com";
 
 export default function Customers() {
+  const { delete_enabled: deleteEnabled } = useAppSettings();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -356,7 +358,13 @@ export default function Customers() {
 
                           <button
                             onClick={() => handleDelete(customer.id)}
-                            className="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+                            disabled={!deleteEnabled}
+                            title={
+                              deleteEnabled
+                                ? "Delete customer"
+                                : "Enable Delete Button in Settings first"
+                            }
+                            className="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-red-600"
                           >
                             Delete
                           </button>

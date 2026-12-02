@@ -1,7 +1,7 @@
 "use client";
 
 import { useState,useEffect } from "react";
-import Sidebar from "../../components/Navbar";
+import { Sidebar } from "../../components/AppComponents";
 
 
 const API_BASE =
